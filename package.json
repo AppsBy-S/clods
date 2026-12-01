@@ -35,8 +35,12 @@
         "to": "ClodsHelper.exe"
       },
       {
-        "from": "build/icon.ico",
-        "to": "icon.ico"
+        "from": "build/icon-dark.ico",
+        "to": "icon-dark.ico"
+      },
+      {
+        "from": "build/icon-light.ico",
+        "to": "icon-light.ico"
       }
     ],
     "asar": true,

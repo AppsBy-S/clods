@@ -10,7 +10,9 @@ app.setPath('userData', path.join(process.env.LOCALAPPDATA || app.getPath('appDa
 
 const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..', 'build');
 launcher.setHelperPath(app.isPackaged ? path.join(resources, 'ClodsHelper.exe') : path.join(resources, 'helper', 'ClodsHelper.exe'));
-const iconPath = path.join(resources, 'icon.ico');
+const THEME_BG = { dark: '#2b2d31', light: '#f4efe4' };
+function currentTheme() { return config.load().theme === 'light' ? 'light' : 'dark'; }
+function themeIcon(theme) { return path.join(resources, `icon-${theme || currentTheme()}.ico`); }
 
 // Argumentos para que un acceso directo abra Clods (en desarrollo, electron.exe + carpeta de la app).
 function selfArgs(extra) {
@@ -94,14 +96,15 @@ if (profileArg) {
 
 function createWindow() {
   Menu.setApplicationMenu(null);
+  const theme = currentTheme();
   win = new BrowserWindow({
     width: 460,
     height: 600,
     minWidth: 380,
     minHeight: 420,
     title: 'Clods',
-    icon: iconPath,
-    backgroundColor: '#14162b',
+    icon: themeIcon(theme),
+    backgroundColor: THEME_BG[theme],
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -110,7 +113,7 @@ function createWindow() {
       sandbox: true,
     },
   });
-  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.loadFile(path.join(__dirname, 'renderer', 'index.html'), { query: { theme } });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.on('closed', () => { win = null; });
 }
@@ -141,7 +144,7 @@ function writeShortcut(p) {
     target: process.execPath,
     args: selfArgs(`--profile "${p.name.replace(/"/g, '')}"`),
     description: `Abrir Claude con la cuenta "${p.name}" (Clods)`,
-    icon: iconPath,
+    icon: themeIcon(),
     iconIndex: 0,
     cwd: path.dirname(process.execPath),
   });
@@ -269,3 +272,25 @@ ipcMain.handle('open-log', wrap(async () => {
 }));
 
 ipcMain.handle('colors', wrap(async () => config.COLORS));
+
+ipcMain.handle('set-theme', wrap(async (theme) => {
+  const t = theme === 'light' ? 'light' : 'dark';
+  const cfg = config.load();
+  cfg.theme = t;
+  config.save(cfg);
+  if (win) {
+    win.setIcon(themeIcon(t));
+    win.setBackgroundColor(THEME_BG[t]);
+  }
+  // Los accesos directos (el de Clods y los de cada cuenta) también cambian al icono del tema.
+  const links = [
+    path.join(app.getPath('desktop'), 'Clods.lnk'),
+    path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Clods.lnk'),
+    ...cfg.profiles.map(shortcutPath),
+  ];
+  for (const l of links) {
+    if (!fs.existsSync(l)) continue;
+    try { shell.writeShortcutLink(l, 'update', { icon: themeIcon(t), iconIndex: 0 }); } catch (e) { log.warn('No se pudo cambiar el icono de ' + l, e); }
+  }
+  return t;
+}));

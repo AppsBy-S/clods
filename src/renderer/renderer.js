@@ -188,6 +188,24 @@ async function removeDialog(p) {
   };
 }
 
+// ---- Tema: antracita (oscuro) o crema (claro) ----
+const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function applyTheme(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.body.dataset.theme = t;
+  $('#logo').src = `icon-${t}.png`;
+  const btn = $('#theme');
+  btn.innerHTML = t === 'dark' ? ICON_SUN : ICON_MOON;
+  btn.title = t === 'dark' ? 'Cambiar a tema crema' : 'Cambiar a tema antracita';
+}
+applyTheme(new URLSearchParams(location.search).get('theme'));
+$('#theme').addEventListener('click', async () => {
+  const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  await call('setTheme', next).catch(() => {});
+});
+
 $('#add').addEventListener('click', () => editDialog(null));
 $('#log').addEventListener('click', () => call('openLog').catch(() => {}));
 $('#login-cancel').addEventListener('click', () => { loginTipFor = null; render(); });

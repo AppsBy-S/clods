@@ -13,5 +13,6 @@ contextBridge.exposeInMainWorld('clods', {
   openFolder: (id) => call('open-folder', id),
   openLog: () => call('open-log'),
   colors: () => call('colors'),
+  setTheme: (t) => call('set-theme', t),
   onStateChanged: (fn) => ipcRenderer.on('state-changed', fn),
 });
