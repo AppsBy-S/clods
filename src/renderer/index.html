@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
+  <title>Clods</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <img src="icon.png" alt="" class="logo">
+    <div>
+      <h1>Clods</h1>
+      <p class="sub" id="claude-status">Buscando Claude Desktop…</p>
+    </div>
+  </header>
+
+  <div id="login-banner" class="banner" hidden>
+    <strong>Iniciando sesión en <span id="login-name"></span></strong>
+    <p>Inicia sesión en la ventana de Claude que se acaba de abrir. Lo más seguro es <b>«Continuar con correo»</b> y escribir el código que te llega: todo ocurre dentro de esa ventana.</p>
+    <p>Si usas Google u otro inicio por navegador, Clods enviará el enlace de vuelta a esta cuenta durante los próximos <span id="login-left">10</span> min. No cierres Clods hasta terminar.</p>
+    <button id="login-cancel" class="ghost">Ya he terminado / cancelar</button>
+  </div>
+
+  <main id="list"></main>
+
+  <div id="error" class="error" hidden></div>
+
+  <footer>
+    <button id="add" class="ghost">+ Añadir cuenta</button>
+    <button id="log" class="link">Ver registro</button>
+  </footer>
+
+  <dialog id="edit">
+    <form method="dialog" id="edit-form">
+      <h2 id="edit-title">Añadir cuenta</h2>
+      <label>Nombre
+        <input id="edit-name" maxlength="40" required autocomplete="off">
+      </label>
+      <div class="label">Color</div>
+      <div id="edit-colors" class="colors"></div>
+      <label class="check">
+        <input type="checkbox" id="edit-default">
+        <span>Usar la configuración habitual de Claude (la sesión que ya tienes, sin carpeta propia)</span>
+      </label>
+      <p class="hint" id="edit-default-hint"></p>
+      <div class="actions">
+        <button value="cancel" formnovalidate class="ghost">Cancelar</button>
+        <button value="ok" id="edit-ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="remove">
+    <form method="dialog">
+      <h2>Quitar <span id="remove-name"></span></h2>
+      <p>Se quitará de la lista de Clods. Su sesión y sus datos se <b>conservan</b> en este PC, así que si vuelves a añadirla con el mismo nombre seguirá con la sesión iniciada.</p>
+      <label class="check" id="remove-data-row">
+        <input type="checkbox" id="remove-data">
+        <span>Borrar también sus datos locales (cierra la sesión de esa cuenta en este PC)</span>
+      </label>
+      <div class="actions">
+        <button value="cancel" class="ghost">Cancelar</button>
+        <button value="ok" class="danger">Quitar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="menu" class="menu" hidden>
+    <button data-act="login">Iniciar sesión…</button>
+    <button data-act="edit">Renombrar / color</button>
+    <button data-act="shortcut">Crear acceso directo en el escritorio</button>
+    <button data-act="folder">Abrir carpeta de datos</button>
+    <button data-act="remove" class="danger-text">Quitar de la lista…</button>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

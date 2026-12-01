@@ -1,0 +1,71 @@
+{
+  "name": "clods",
+  "productName": "Clods",
+  "version": "1.0.0",
+  "description": "Selector de cuentas para Claude Desktop",
+  "main": "src/main.js",
+  "author": "Clods",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "helper": "node scripts/build-helper.js",
+    "icon": "node scripts/make-icon.js",
+    "start": "npm run helper && electron .",
+    "dist": "npm run helper && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.clods.app",
+    "productName": "Clods",
+    "executableName": "Clods",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/helper/ClodsHelper.exe",
+        "to": "ClodsHelper.exe"
+      },
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "artifactName": "Clods-setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Clods",
+      "language": "3082",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "multiLanguageInstaller": false,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "include": "build/installer.nsh",
+      "uninstallDisplayName": "Clods"
+    }
+  }
+}
