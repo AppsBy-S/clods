@@ -23,6 +23,7 @@ La primera vez que abres una cuenta con carpeta propia, Claude pide iniciar sesi
 
 ## Uso
 
+- **Tema**: el botón redondo de arriba a la derecha alterna entre antracita y crema. El icono de la ventana y de los accesos directos cambia con el tema; el del instalador y el `.exe` es siempre el oscuro.
 - **Abrir una cuenta**: pulsa su botón. El punto verde indica que está abierta ahora mismo.
 - **Añadir**: botón «+ Añadir cuenta». Pon un nombre y un color. Solo una cuenta puede usar «la configuración habitual de Claude».
 - **Renombrar / cambiar color, crear acceso directo, abrir su carpeta o quitarla**: botón `⋯` de cada cuenta.
@@ -45,7 +46,7 @@ Ejecuta `dist\Clods-setup.exe`. Se instala solo para tu usuario, sin permisos de
 
 **SmartScreen:** el instalador no está firmado, así que Windows puede mostrar «Windows protegió su PC». Pulsa **«Más información» → «Ejecutar de todas formas»**.
 
-**Desinstalar:** desde Configuración → Aplicaciones → Clods. Pregunta si quieres borrar los datos de las cuentas. Por defecto (**No**) se conservan las sesiones y la lista, y al reinstalar todo sigue igual. La configuración habitual de Claude Desktop no se toca nunca.
+**Desinstalar:** desde Configuración → Aplicaciones → Clods. Pregunta si quieres borrar los datos de las cuentas. Por defecto (**No**) se conservan las sesiones, la lista y los accesos directos por cuenta, y al reinstalar todo sigue igual. Si eliges **Sí**, se borran también los accesos directos «Claude - ...» del escritorio. La configuración habitual de Claude Desktop no se toca nunca.
 
 ## Compilar
 
