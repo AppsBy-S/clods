@@ -1,5 +1,7 @@
 # Clods
 
+> **Proyecto no oficial.** Clods no está afiliado, respaldado ni mantenido por Anthropic. «Claude» y «Claude Desktop» son marcas de Anthropic y se mencionan solo para describir con qué programa funciona Clods. Úsalo bajo tu responsabilidad.
+
 Selector de cuentas para **Claude Desktop** en Windows. Cada cuenta se abre en su propia instancia de Claude con su propia carpeta de datos, así que puedes tener varias cuentas abiertas a la vez y cada una conserva su sesión.
 
 Clods **nunca lee, copia ni guarda** contraseñas, cookies ni sesiones: solo decide con qué carpeta de datos (`--user-data-dir`) se abre Claude.
@@ -70,3 +72,7 @@ Estructura:
 - `poc/poc-launch.ps1`: la prueba de concepto del lanzamiento.
 
 Tecnología: Electron + electron-builder (NSIS), porque es la opción conocida y genera directamente un instalador por usuario con desinstalador. El tamaño (~120 MB) no importa en una app que solo se abre unos segundos.
+
+## Licencia
+
+MIT. Consulta [LICENSE](LICENSE).
