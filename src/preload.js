@@ -5,8 +5,6 @@ const call = (ch, ...a) => ipcRenderer.invoke(ch, ...a);
 contextBridge.exposeInMainWorld('clods', {
   state: () => call('state'),
   open: (id) => call('open', id),
-  login: (id) => call('login', id),
-  cancelLogin: () => call('cancel-login'),
   add: (p) => call('add', p),
   update: (p) => call('update', p),
   remove: (p) => call('remove', p),

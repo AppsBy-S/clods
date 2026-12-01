@@ -117,5 +117,5 @@ label.check input { margin-top: 3px; }
 }
 .menu button { background: none; border: 0; color: var(--text); text-align: left; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13.5px; }
 .menu button:hover { background: #ffffff14; }
-.menu button[hidden] { display: none; }
+[hidden] { display: none !important; }
 .danger-text { color: var(--danger) !important; }

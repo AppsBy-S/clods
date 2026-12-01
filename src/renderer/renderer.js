@@ -71,15 +71,17 @@ function render() {
   }
 
   const banner = $('#login-banner');
-  if (state.login) {
-    const p = state.profiles.find((x) => x.id === state.login.profileId);
-    $('#login-name').textContent = p ? p.name : state.login.profileId;
-    $('#login-left').textContent = Math.max(1, Math.ceil((state.login.expiresAt - Date.now()) / 60000));
+  const tipP = loginTipFor && state.profiles.find((x) => x.id === loginTipFor);
+  if (tipP) {
+    $('#login-name').textContent = `"${tipP.name}"`;
     banner.hidden = false;
   } else {
     banner.hidden = true;
   }
 }
+
+let loginTipFor = null;
+function showLoginTip(p) { loginTipFor = p.id; render(); }
 
 async function refresh() {
   try {
@@ -92,9 +94,9 @@ async function openProfile(p) {
   showError('');
   busy.add(p.id); render();
   try {
-    // Primera vez en una carpeta propia: activamos el modo de inicio de sesión seguro.
-    if (!p.useDefault && !p.hasData && !p.open) await call('login', p.id);
-    else await call('open', p.id);
+    // Primera vez en una carpeta propia: mostramos cómo iniciar sesión de forma segura.
+    if (!p.useDefault && !p.hasData && !p.open) showLoginTip(p);
+    await call('open', p.id);
   } catch { /* mostrado */ }
   setTimeout(() => { busy.delete(p.id); refresh(); }, 2500);
 }
@@ -119,7 +121,7 @@ $('#menu').addEventListener('click', async (e) => {
   if (!act || !p) return;
   showError('');
   try {
-    if (act === 'login') { busy.add(p.id); render(); await call('login', p.id); setTimeout(() => { busy.delete(p.id); refresh(); }, 2500); }
+    if (act === 'login') showLoginTip(p);
     if (act === 'edit') editDialog(p);
     if (act === 'shortcut') { const path = await call('shortcut', p.id); showInfo(`Acceso directo creado: ${path.split('\\').pop()}`); }
     if (act === 'folder') await call('openFolder', p.id);
@@ -188,7 +190,7 @@ async function removeDialog(p) {
 
 $('#add').addEventListener('click', () => editDialog(null));
 $('#log').addEventListener('click', () => call('openLog').catch(() => {}));
-$('#login-cancel').addEventListener('click', async () => { await call('cancelLogin').catch(() => {}); refresh(); });
+$('#login-cancel').addEventListener('click', () => { loginTipFor = null; render(); });
 window.clods.onStateChanged(() => refresh());
 
 (async () => {

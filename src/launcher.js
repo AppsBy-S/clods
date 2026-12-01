@@ -39,9 +39,20 @@ $out | ConvertTo-Json -Compress
 `;
 
 let detected = null;
+let detecting = null;
 
-async function detect(force = false) {
-  if (detected && !force) return detected;
+function exists(p) {
+  // Los alias de ejecución de apps son puntos de análisis: existsSync puede devolver false aunque existan.
+  try { fs.lstatSync(p); return true; } catch { return false; }
+}
+
+function detect(force = false) {
+  if (detected && !force) return Promise.resolve(detected);
+  if (!detecting) detecting = doDetect().finally(() => { detecting = null; });
+  return detecting;
+}
+
+async function doDetect() {
   const result = { kind: null };
   try {
     const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
@@ -55,7 +66,7 @@ async function detect(force = false) {
         family: j.msix.family,
         installLocation: j.msix.installLocation,
         version: j.msix.version,
-        alias: fs.existsSync(alias) ? alias : null,
+        alias: exists(alias) ? alias : null,
       });
     }
   } catch (e) {
@@ -80,15 +91,12 @@ function quoteArg(a) {
   return /[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a;
 }
 
-function buildArgs(userDataDir, url) {
-  const parts = [];
-  if (userDataDir) parts.push(`--user-data-dir="${userDataDir}"`);
-  if (url) parts.push('--', `"${url.replace(/"/g, '%22')}"`);
-  return parts.join(' ');
+function buildArgs(userDataDir) {
+  return userDataDir ? `--user-data-dir="${userDataDir}"` : '';
 }
 
 // Lanza (o trae al frente, si ya está abierta) la instancia de Claude de esa carpeta de datos.
-async function launch(userDataDir, url) {
+async function launch(userDataDir) {
   const info = await detect();
   if (!info.kind) {
     const e = new Error('No encuentro Claude Desktop instalado. Instálalo desde la Microsoft Store o claude.ai/download y vuelve a abrir Clods.');
@@ -96,7 +104,7 @@ async function launch(userDataDir, url) {
     throw e;
   }
   if (userDataDir) fs.mkdirSync(userDataDir, { recursive: true });
-  const args = buildArgs(userDataDir, url);
+  const args = buildArgs(userDataDir);
 
   if (info.kind === 'msix') {
     try {

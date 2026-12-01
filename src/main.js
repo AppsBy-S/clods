@@ -4,7 +4,6 @@ const path = require('path');
 const log = require('./log');
 const config = require('./config');
 const launcher = require('./launcher');
-const protocol = require('./protocol');
 
 // Datos internos de Electron (caché de Clods) fuera de %APPDATA%\Clods, para dejar ahí solo profiles.json y el log.
 app.setPath('userData', path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'Clods', 'app'));
@@ -13,15 +12,10 @@ const resources = app.isPackaged ? process.resourcesPath : path.join(__dirname, 
 launcher.setHelperPath(app.isPackaged ? path.join(resources, 'ClodsHelper.exe') : path.join(resources, 'helper', 'ClodsHelper.exe'));
 const iconPath = path.join(resources, 'icon.ico');
 
-// Línea de comandos que abre Clods con unos argumentos dados (en desarrollo, electron.exe + carpeta de la app).
-function selfCommand(extra) {
-  const base = app.isPackaged ? `"${process.execPath}"` : `"${process.execPath}" "${app.getAppPath()}"`;
-  return `${base} ${extra}`;
-}
+// Argumentos para que un acceso directo abra Clods (en desarrollo, electron.exe + carpeta de la app).
 function selfArgs(extra) {
   return app.isPackaged ? extra : `"${app.getAppPath()}" ${extra}`;
 }
-protocol.init(selfCommand('--protocol-forward "%1"'));
 
 function argValue(argv, name) {
   const i = argv.indexOf(name);
@@ -36,12 +30,12 @@ function findProfile(cfg, key) {
   return cfg.profiles.find((p) => p.name.toLowerCase() === k) || cfg.profiles.find((p) => p.id === k) || null;
 }
 
-async function openProfile(p, url) {
+async function openProfile(p) {
   const dir = config.profileDir(p);
   const procs = await launcher.processes();
   const running = launcher.findProcess(procs, dir);
-  const res = await launcher.launch(dir, url);
-  if (running && !url) {
+  const res = await launcher.launch(dir);
+  if (running) {
     // Ya estaba abierto: Claude recibe la segunda activación y muestra su ventana; además la traemos al frente.
     setTimeout(() => launcher.focus(running.pid), 700);
   }
@@ -53,24 +47,6 @@ function errorBox(msg) {
 }
 
 // ---- Modos sin interfaz -------------------------------------------------------------------
-
-async function handleProtocolForward(url) {
-  // No se escribe la URL en el registro: puede llevar datos del inicio de sesión.
-  const cfg = config.load();
-  const pid = protocol.pendingProfileId();
-  const target = (pid && cfg.profiles.find((p) => p.id === pid)) || cfg.profiles.find((p) => p.useDefault) || null;
-  log.info(`Enlace claude:// recibido; se envía al perfil "${target ? target.id : 'configuración habitual'}"`);
-  try {
-    await launcher.launch(target ? config.profileDir(target) : null, url);
-  } catch (e) {
-    log.error('No se pudo reenviar el enlace claude://', e);
-    errorBox(e.userFacing ? e.message : 'No pude reenviar el enlace de inicio de sesión a Claude. Revisa clods.log.');
-  }
-  if (pid) {
-    await protocol.stop();
-    if (win) win.webContents.send('state-changed');
-  }
-}
 
 async function handleProfileArg(name) {
   const cfg = config.load();
@@ -91,7 +67,6 @@ async function handleProfileArg(name) {
 
 const argv = process.argv.slice(app.isPackaged ? 1 : 2);
 const profileArg = argValue(argv, '--profile');
-const forwardArg = argValue(argv, '--protocol-forward');
 
 process.on('uncaughtException', (e) => log.error('Excepción no controlada', e));
 process.on('unhandledRejection', (e) => log.error('Promesa rechazada sin controlar', e));
@@ -102,32 +77,19 @@ if (profileArg) {
   // Acceso directo de una cuenta: abre Claude con ese perfil y termina, sin mostrar el selector.
   app.whenReady().then(() => handleProfileArg(profileArg)).finally(() => app.quit());
 } else if (!app.requestSingleInstanceLock()) {
-  // Ya hay un Clods abierto: le pasa los argumentos (incluido un enlace claude:// a reenviar).
+  // Ya hay un Clods abierto: se trae al frente esa ventana.
   app.quit();
 } else {
-  app.on('second-instance', (_e, args) => {
-    const fwd = argValue(args, '--protocol-forward');
-    if (fwd) return handleProtocolForward(fwd);
+  app.on('second-instance', () => {
     if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
   });
 
-  app.whenReady().then(async () => {
-    if (forwardArg) {
-      // Clods no estaba abierto pero el protocolo apuntaba a él.
-      await handleProtocolForward(forwardArg);
-      if (!protocol.active()) { await protocol.recover(); app.quit(); return; }
-    } else {
-      await protocol.recover();
-    }
+  app.whenReady().then(() => {
     createWindow();
     launcher.detect().catch(() => {});
   });
 
-  app.on('window-all-closed', async () => {
-    await protocol.stop();
-    app.quit();
-  });
-  app.on('before-quit', () => { protocol.stop(); });
+  app.on('window-all-closed', () => app.quit());
 }
 
 function createWindow() {
@@ -194,7 +156,6 @@ ipcMain.handle('state', wrap(async () => {
   return {
     claude: { kind: claude.kind, version: claude.version || null },
     procsOk: procs !== null,
-    login: protocol.active(),
     profiles: cfg.profiles.map((p) => {
       const dir = config.profileDir(p);
       const proc = launcher.findProcess(procs, dir);
@@ -216,17 +177,6 @@ ipcMain.handle('open', wrap(async (id) => {
   return openProfile(p);
 }));
 
-ipcMain.handle('login', wrap(async (id) => {
-  const cfg = config.load();
-  const p = cfg.profiles.find((x) => x.id === id);
-  if (!p) throw userError('Esa cuenta ya no existe.');
-  if (p.useDefault) return openProfile(p);
-  const res = await openProfile(p);
-  await protocol.start(p.id);
-  return res;
-}));
-
-ipcMain.handle('cancel-login', wrap(async () => { await protocol.stop(); }));
 
 function validateName(cfg, name, exceptId) {
   const n = (name || '').trim();

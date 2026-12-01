@@ -1,11 +1,19 @@
 // Configuración de perfiles: %APPDATA%\Clods\profiles.json
-// Las carpetas de datos de los perfiles propios van en %LOCALAPPDATA%\Clods\profiles\<id>
+// Las carpetas de datos de los perfiles propios van en %USERPROFILE%\.clods\profiles\<id>
+//
+// Por qué no en %LOCALAPPDATA%: Claude Desktop de la Microsoft Store (MSIX) tiene activada la
+// virtualización de escrituras en AppData. Todo lo que Claude escribe en %LOCALAPPDATA% o %APPDATA%
+// (salvo sus carpetas excluidas, como Claude-Data) acaba en
+// %LOCALAPPDATA%\Packages\Claude_...\LocalCache, se borra si Claude se reinstala o restablece y
+// Clods no lo ve. Comprobado en la verificación: %LOCALAPPDATA%\Clods\profiles\negocio no existía
+// fuera del paquete. Fuera de AppData no hay virtualización.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const log = require('./log');
 
 const configFile = path.join(log.appDataDir, 'profiles.json');
-const profilesRoot = path.join(process.env.LOCALAPPDATA || path.join(require('os').homedir(), 'AppData', 'Local'), 'Clods', 'profiles');
+const profilesRoot = path.join(os.homedir(), '.clods', 'profiles');
 
 const COLORS = ['#FFB05C', '#5CD6BA', '#7AA2FF', '#FF7A8A', '#C792EA', '#E6D35C'];
 
@@ -51,7 +59,9 @@ function slug(name) {
 function uniqueId(cfg, name) {
   const base = slug(name);
   let id = base, n = 2;
-  const taken = (x) => cfg.profiles.some((p) => p.id === x) || fs.existsSync(path.join(profilesRoot, x));
+  // Una carpeta que existe pero no está en la lista es de una cuenta quitada conservando sus datos:
+  // si se vuelve a añadir con el mismo nombre, reutiliza esa carpeta (y su sesión).
+  const taken = (x) => cfg.profiles.some((p) => p.id === x);
   while (taken(id)) id = `${base}-${n++}`;
   return id;
 }

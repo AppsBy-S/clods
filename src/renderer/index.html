@@ -16,10 +16,11 @@
   </header>
 
   <div id="login-banner" class="banner" hidden>
-    <strong>Iniciando sesión en <span id="login-name"></span></strong>
-    <p>Inicia sesión en la ventana de Claude que se acaba de abrir. Lo más seguro es <b>«Continuar con correo»</b> y escribir el código que te llega: todo ocurre dentro de esa ventana.</p>
-    <p>Si usas Google u otro inicio por navegador, Clods enviará el enlace de vuelta a esta cuenta durante los próximos <span id="login-left">10</span> min. No cierres Clods hasta terminar.</p>
-    <button id="login-cancel" class="ghost">Ya he terminado / cancelar</button>
+    <strong>Cómo iniciar sesión en <span id="login-name"></span></strong>
+    <p>En la ventana de Claude que se ha abierto, escribe tu correo, pulsa <b>«Continuar con correo»</b> e introduce el código que te llega. Así todo ocurre dentro de esa ventana.</p>
+    <p><b>No uses «Continuar con Google»</b> ni otro inicio que abra el navegador: Windows devuelve ese enlace siempre a la cuenta principal y la sesión acabaría en la ventana equivocada.</p>
+    <p>Solo hace falta la primera vez: después esta cuenta se abre ya con la sesión iniciada.</p>
+    <button id="login-cancel" class="ghost">Entendido</button>
   </div>
 
   <main id="list"></main>
@@ -67,7 +68,7 @@
   </dialog>
 
   <div id="menu" class="menu" hidden>
-    <button data-act="login">Iniciar sesión…</button>
+    <button data-act="login">Cómo iniciar sesión</button>
     <button data-act="edit">Renombrar / color</button>
     <button data-act="shortcut">Crear acceso directo en el escritorio</button>
     <button data-act="folder">Abrir carpeta de datos</button>

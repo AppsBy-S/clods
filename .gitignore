@@ -2,3 +2,6 @@ node_modules/
 dist/
 build/helper/
 *.log
+verify/
+proto-hit.txt
+outside.txt
